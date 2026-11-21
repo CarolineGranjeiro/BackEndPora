@@ -44,7 +44,6 @@ public class Inspecao {
             Integer quantidadeObservada,
             String status,
             String observacoes) {
-
         this.dormente = dormente;
         this.usuario = usuario;
         this.dataInspecao = dataInspecao;
@@ -56,13 +55,15 @@ public class Inspecao {
     @PrePersist
     public void prePersist() {
         LocalDateTime agora = LocalDateTime.now();
-
         if (this.dataInspecao == null) {
             this.dataInspecao = agora;
         }
-
-        this.criadoEm = agora;
+        if (this.criadoEm == null) {
+            this.criadoEm = agora;
+        }
     }
+
+    // Getters e Setters
 
     public Integer getId() {
         return id;
@@ -126,5 +127,14 @@ public class Inspecao {
 
     public void setCriadoEm(LocalDateTime criadoEm) {
         this.criadoEm = criadoEm;
+    }
+
+    // Métodos de compatibilidade com versões antigas
+    public String getResultadoGeral() {
+        return status;
+    }
+
+    public void setResultadoGeral(String resultadoGeral) {
+        this.status = resultadoGeral;
     }
 }

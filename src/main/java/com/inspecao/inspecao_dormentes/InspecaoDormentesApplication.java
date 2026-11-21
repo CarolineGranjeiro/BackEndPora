@@ -3,11 +3,18 @@ package com.inspecao.inspecao_dormentes;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import java.util.TimeZone;
+
 @SpringBootApplication
 public class InspecaoDormentesApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(InspecaoDormentesApplication.class, args);
-	}
+    public static void main(String[] args) {
+        TimeZone.setDefault(
+                TimeZone.getTimeZone("America/Sao_Paulo")
+        );
 
+        SpringApplication.run(
+                InspecaoDormentesApplication.class, args
+        );
+    }
 }
