@@ -1,4 +1,3 @@
-
 package com.inspecao.inspecao_dormentes.service;
 
 import com.google.zxing.BarcodeFormat;
@@ -12,25 +11,32 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 @Service
-public class QrCodeService {
+public class CodigoBarrasService {
 
     public byte[] gerarImagem(String conteudo) {
 
         if (conteudo == null || conteudo.isBlank()) {
             throw new IllegalArgumentException(
-                    "Informe um conteúdo válido para gerar o QR Code."
+                    "Informe um código de barras válido."
+            );
+        }
+
+        if (!conteudo.matches("[0-9]{1,80}")) {
+            throw new IllegalArgumentException(
+                    "O código de barras deve conter de 1 a 80 números."
             );
         }
 
         try {
             BitMatrix matriz = new MultiFormatWriter().encode(
                     conteudo,
-                    BarcodeFormat.QR_CODE,
-                    300,
-                    300
+                    BarcodeFormat.CODE_128,
+                    600,
+                    150
             );
 
-            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            ByteArrayOutputStream output =
+                    new ByteArrayOutputStream();
 
             MatrixToImageWriter.writeToStream(
                     matriz,
@@ -42,7 +48,7 @@ public class QrCodeService {
 
         } catch (WriterException | IOException e) {
             throw new IllegalStateException(
-                    "Erro ao gerar imagem do QR Code.", e
+                    "Erro ao gerar imagem do código de barras.", e
             );
         }
     }

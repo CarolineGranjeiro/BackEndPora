@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.UUID;
 
 @Service
 public class DormenteService {
@@ -52,13 +51,7 @@ public class DormenteService {
 
         String numeroSerie = dto.numeroSerie().trim();
 
-        String qrCode = normalizarOpcional(dto.qrCode());
-
-        if (qrCode == null) {
-            qrCode = "QR-" + numeroSerie + "-"
-                    + UUID.randomUUID().toString()
-                    .substring(0, 6).toUpperCase();
-        }
+        String codigoBarras = validarCodigoBarras(dto.codigoBarras());
 
         if (dormenteRepository.findByNumeroSerie(numeroSerie).isPresent()) {
             throw new DuplicateResourceException(
@@ -66,9 +59,9 @@ public class DormenteService {
             );
         }
 
-        if (dormenteRepository.findByQrCode(qrCode).isPresent()) {
+        if (dormenteRepository.findByCodigoBarras(codigoBarras).isPresent()) {
             throw new DuplicateResourceException(
-                    "Já existe um cadastro com esse QR Code."
+                    "Já existe um cadastro com esse código de barras."
             );
         }
 
@@ -122,7 +115,7 @@ public class DormenteService {
 
         Dormente dormente = new Dormente(
                 numeroSerie,
-                qrCode,
+                codigoBarras,
                 dto.tipoCadastro(),
                 lote,
                 contrato,
@@ -171,22 +164,27 @@ public class DormenteService {
     }
 
     @Transactional(readOnly = true)
-    public DormenteResponseDTO buscarPorQrCode(String qrCode) {
+    public DormenteResponseDTO buscarPorCodigoBarras(String codigoBarras) {
 
-        String codigo = normalizarOpcional(qrCode);
+        String codigo = validarCodigoBarras(codigoBarras);
 
-        if (codigo == null) {
-            throw new IllegalArgumentException(
-                    "Informe um QR Code."
-            );
-        }
-
-        Dormente dormente = dormenteRepository.findByQrCode(codigo)
+        Dormente dormente = dormenteRepository.findByCodigoBarras(codigo)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Dormente não encontrado para o QR Code informado."
+                        "Dormente não encontrado para o código de barras informado."
                 ));
 
         return new DormenteResponseDTO(dormente);
+    }
+
+    private String validarCodigoBarras(String codigo) {
+
+        if (codigo == null || !codigo.matches("[0-9]{1,80}")) {
+            throw new IllegalArgumentException(
+                    "O código de barras deve conter de 1 a 80 números."
+            );
+        }
+
+        return codigo;
     }
 
     private String normalizarOpcional(String valor) {

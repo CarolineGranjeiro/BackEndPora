@@ -4,7 +4,9 @@ package com.inspecao.inspecao_dormentes.controller;
 import com.inspecao.inspecao_dormentes.dto.DormenteRequestDTO;
 import com.inspecao.inspecao_dormentes.dto.DormenteResponseDTO;
 import com.inspecao.inspecao_dormentes.service.DormenteService;
-import com.inspecao.inspecao_dormentes.service.QrCodeService;
+import com.inspecao.inspecao_dormentes.service.CodigoBarrasService;
+import com.inspecao.inspecao_dormentes.exception.ResourceNotFoundException;
+
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,14 +20,14 @@ import java.util.List;
 public class DormenteController {
 
     private final DormenteService dormenteService;
-    private final QrCodeService qrCodeService;
+    private final CodigoBarrasService codigoBarrasService;
 
     public DormenteController(
             DormenteService dormenteService,
-            QrCodeService qrCodeService) {
+            CodigoBarrasService codigoBarrasService) {
 
         this.dormenteService = dormenteService;
-        this.qrCodeService = qrCodeService;
+        this.codigoBarrasService = codigoBarrasService;
     }
 
     @PostMapping
@@ -41,6 +43,7 @@ public class DormenteController {
 
     @GetMapping
     public ResponseEntity<List<DormenteResponseDTO>> listar() {
+
         return ResponseEntity.ok(
                 dormenteService.listarTodos()
         );
@@ -55,31 +58,35 @@ public class DormenteController {
         );
     }
 
-    @GetMapping("/qrcode/{qrCode}")
-    public ResponseEntity<DormenteResponseDTO> buscarPorQrCode(
-            @PathVariable("qrCode") String qrCode) {
+    @GetMapping("/codigo-barras/{codigoBarras}")
+    public ResponseEntity<DormenteResponseDTO> buscarPorCodigoBarras(
+            @PathVariable("codigoBarras") String codigoBarras) {
 
         return ResponseEntity.ok(
-                dormenteService.buscarPorQrCode(qrCode)
+                dormenteService.buscarPorCodigoBarras(codigoBarras)
         );
     }
 
     @GetMapping(
-            value = "/{id}/qrcode/imagem",
+            value = "/{id}/codigo-barras/imagem",
             produces = MediaType.IMAGE_PNG_VALUE
     )
-    public ResponseEntity<byte[]> gerarImagemQrCode(
+    public ResponseEntity<byte[]> gerarImagemCodigoBarras(
             @PathVariable("id") Integer id) {
 
         DormenteResponseDTO dormente = dormenteService.buscarPorId(id);
 
-        if (dormente.qrCode() == null || dormente.qrCode().isBlank()) {
-            throw new IllegalStateException(
-                    "Este dormente não possui um QR Code."
+        if (dormente.codigoBarras() == null ||
+                dormente.codigoBarras().isBlank()) {
+
+            throw new ResourceNotFoundException(
+                    "Este dormente não possui um código de barras."
             );
         }
 
-        byte[] imagem = qrCodeService.gerarImagem(dormente.qrCode());
+        byte[] imagem = codigoBarrasService.gerarImagem(
+                dormente.codigoBarras()
+        );
 
         return ResponseEntity.ok()
                 .contentType(MediaType.IMAGE_PNG)

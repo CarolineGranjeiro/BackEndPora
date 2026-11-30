@@ -11,8 +11,13 @@ public record DormenteRequestDTO(
         @Size(max = 50, message = "O número de série deve ter no máximo 50 caracteres.")
         String numeroSerie,
 
-        @Size(max = 100, message = "O QR Code deve ter no máximo 100 caracteres.")
-        String qrCode,
+        @NotBlank(message = "O código de barras é obrigatório.")
+        @Size(max = 80, message = "O código de barras deve ter no máximo 80 caracteres.")
+        @Pattern(
+                regexp = "[0-9]+",
+                message = "O código de barras deve conter apenas números."
+        )
+        String codigoBarras,
 
         @NotBlank(message = "O tipo de cadastro é obrigatório.")
         @Pattern(
