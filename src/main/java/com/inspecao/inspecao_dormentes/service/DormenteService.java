@@ -89,11 +89,11 @@ public class DormenteService {
                                 + dto.localizacaoId()
                 ));
 
-        if (!lote.getFornecedor().getId()
-                .equals(contrato.getFornecedor().getId())) {
+        if (lote.getContrato() == null ||
+                !contrato.getId().equals(lote.getContrato().getId())) {
 
             throw new IllegalArgumentException(
-                    "O fornecedor do lote deve ser o mesmo fornecedor do contrato."
+                    "O contrato informado não corresponde ao contrato vinculado ao lote."
             );
         }
 
