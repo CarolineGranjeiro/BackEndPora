@@ -15,7 +15,7 @@ public class Dormente {
     @Column(name = "numero_serie", nullable = false, unique = true, length = 50)
     private String numeroSerie;
 
-    @Column(name = "codigo_barras", unique = true, length = 100)
+    @Column(name = "codigo_barras", nullable = false, unique = true, length = 13)
     private String codigoBarras;
 
     @Column(name = "tipo_cadastro", nullable = false, length = 20)
