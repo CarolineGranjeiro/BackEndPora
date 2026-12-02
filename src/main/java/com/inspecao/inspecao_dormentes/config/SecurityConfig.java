@@ -33,13 +33,25 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // 1. Rotas públicas (sem token)
                         .requestMatchers(HttpMethod.POST, "/usuarios/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuarios").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuarios/esqueci-senha").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuarios/redefinir-senha").permitAll()
-                        .requestMatchers("/defeitos/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/usuarios").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/defeitos/**").permitAll()
+
+                        // 2. Próprio usuário logado (ADMIN ou COMUM)
+                        .requestMatchers(HttpMethod.GET, "/usuarios/me").authenticated()
+
+                        // 3. Rotas restritas para ADMIN
+                        .requestMatchers(HttpMethod.GET, "/api/dashboard/resumo").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/**").hasRole("ADMIN")
+
+                        // 4. Consultas (GET) e cadastros (POST de dormentes, inspeções, etc.) para ADMIN e COMUM
                         .requestMatchers(HttpMethod.GET, "/api/integracao/coremotion/**").authenticated()
                         .anyRequest().authenticated()
                 )
