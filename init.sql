@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS lotes (
 CREATE TABLE IF NOT EXISTS dormentes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     numero_serie VARCHAR(50) NOT NULL UNIQUE,
-    codigo_barras VARCHAR(100) UNIQUE,
+    codigo_barras VARCHAR(13) UNIQUE,
     tipo_cadastro VARCHAR(20),
     lote_id INT NOT NULL,
     contrato_id INT NOT NULL,
@@ -159,23 +159,45 @@ CREATE TABLE IF NOT EXISTS relatorio_inspecoes (
         UNIQUE (relatorio_id, inspecao_id)
 );
 
--- TABELA NOVA: LEITURAS DE CÓDIGO DE BARRAS (EAN-13 / CSV)
-CREATE TABLE IF NOT EXISTS leituras_ean13 (
+-- TABELAS NOVAS: INTEGRAÇÃO COREMOTION / CSV (EAN-13)
+CREATE TABLE IF NOT EXISTS importacoes_csv (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    codigo_ean13 VARCHAR(13) NOT NULL,
-    dormente_id INT NULL,
+    nome_arquivo VARCHAR(255) NOT NULL,
+    data_importacao DATETIME(6) NOT NULL
+        DEFAULT CURRENT_TIMESTAMP(6),
+    hash_arquivo CHAR(64) NOT NULL UNIQUE,
+    origem VARCHAR(50) NOT NULL DEFAULT 'COREMOTION',
+    total_registros INT NOT NULL,
     usuario_id INT NULL,
-    data_leitura DATETIME(6) NOT NULL,
-    status_validacao VARCHAR(30) NOT NULL DEFAULT 'VALIDO',
-    origem_arquivo VARCHAR(150),
-    observacao VARCHAR(255),
-    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT fk_leitura_dormente
-        FOREIGN KEY (dormente_id) REFERENCES dormentes(id),
-    CONSTRAINT fk_leitura_usuario
+    CONSTRAINT fk_importacao_usuario
         FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
 
-    INDEX idx_leitura_ean13 (codigo_ean13),
-    INDEX idx_leitura_data (data_leitura)
+    CONSTRAINT chk_importacao_total
+        CHECK (total_registros >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS registros_leitura (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    importacao_id INT NOT NULL,
+    dormente_id INT NULL,
+    ordem INT NOT NULL,
+    codigo_barras VARCHAR(13) NOT NULL,
+    dados_adicionais JSON NULL,
+
+    CONSTRAINT fk_leitura_importacao
+        FOREIGN KEY (importacao_id)
+        REFERENCES importacoes_csv(id),
+
+    CONSTRAINT fk_leitura_dormente
+        FOREIGN KEY (dormente_id)
+        REFERENCES dormentes(id),
+
+    CONSTRAINT uk_importacao_ordem
+        UNIQUE (importacao_id, ordem),
+
+    CONSTRAINT chk_leitura_ordem
+        CHECK (ordem > 0),
+
+    INDEX idx_leitura_codigo (codigo_barras)
 );
