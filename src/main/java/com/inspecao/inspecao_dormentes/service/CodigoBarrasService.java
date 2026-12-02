@@ -1,3 +1,4 @@
+
 package com.inspecao.inspecao_dormentes.service;
 
 import com.google.zxing.BarcodeFormat;
@@ -13,24 +14,44 @@ import java.io.IOException;
 @Service
 public class CodigoBarrasService {
 
+    public String validarCodigoBarras(String codigo) {
+
+        if (codigo == null || !codigo.matches("[0-9]{13}")) {
+            throw new IllegalArgumentException(
+                    "O código EAN-13 deve conter exatamente 13 dígitos."
+            );
+        }
+
+        int soma = 0;
+
+        for (int i = 0; i < 12; i++) {
+
+            int digito = codigo.charAt(i) - '0';
+
+            soma += digito * (i % 2 == 0 ? 1 : 3);
+        }
+
+        int digitoEsperado = (10 - (soma % 10)) % 10;
+
+        int digitoInformado = codigo.charAt(12) - '0';
+
+        if (digitoEsperado != digitoInformado) {
+            throw new IllegalArgumentException(
+                    "Código EAN-13 inválido: dígito verificador incorreto."
+            );
+        }
+
+        return codigo;
+    }
+
     public byte[] gerarImagem(String conteudo) {
 
-        if (conteudo == null || conteudo.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Informe um código de barras válido."
-            );
-        }
-
-        if (!conteudo.matches("[0-9]{1,80}")) {
-            throw new IllegalArgumentException(
-                    "O código de barras deve conter de 1 a 80 números."
-            );
-        }
+        String codigo = validarCodigoBarras(conteudo);
 
         try {
             BitMatrix matriz = new MultiFormatWriter().encode(
-                    conteudo,
-                    BarcodeFormat.CODE_128,
+                    codigo,
+                    BarcodeFormat.EAN_13,
                     600,
                     150
             );
@@ -48,7 +69,7 @@ public class CodigoBarrasService {
 
         } catch (WriterException | IOException e) {
             throw new IllegalStateException(
-                    "Erro ao gerar imagem do código de barras.", e
+                    "Erro ao gerar imagem do código EAN-13.", e
             );
         }
     }
