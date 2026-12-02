@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS lotes (
 CREATE TABLE IF NOT EXISTS dormentes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     numero_serie VARCHAR(50) NOT NULL UNIQUE,
-    codigo_barras VARCHAR(13) UNIQUE,
+    codigo_barras VARCHAR(13) NOT NULL UNIQUE,
     tipo_cadastro VARCHAR(20),
     lote_id INT NOT NULL,
     contrato_id INT NOT NULL,

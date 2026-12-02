@@ -1,4 +1,3 @@
-
 package com.inspecao.inspecao_dormentes.model;
 
 import jakarta.persistence.*;
@@ -15,7 +14,7 @@ public class Dormente {
     @Column(name = "numero_serie", nullable = false, unique = true, length = 50)
     private String numeroSerie;
 
-    @Column(name = "codigo_barras", unique = true, length = 100)
+    @Column(name = "codigo_barras", nullable = false, unique = true, length = 13)
     private String codigoBarras;
 
     @Column(name = "tipo_cadastro", nullable = false, length = 20)
@@ -242,21 +241,3 @@ public class Dormente {
 
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    public LocalDateTime getCriadoEm() {
-        return criadoEm;
-    }
-
-    public void setCriadoEm(LocalDateTime criadoEm) {
-        this.criadoEm = criadoEm;
-    }
-
-    public LocalDateTime getAtualizadoEm() {
-        return atualizadoEm;
-    }
-
-    public void setAtualizadoEm(LocalDateTime atualizadoEm) {
-        this.atualizadoEm = atualizadoEm;
-    }
-}
