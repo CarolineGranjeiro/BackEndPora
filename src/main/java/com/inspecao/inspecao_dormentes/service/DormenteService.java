@@ -27,17 +27,20 @@ public class DormenteService {
     private final LoteRepository loteRepository;
     private final ContratoRepository contratoRepository;
     private final LocalizacaoRepository localizacaoRepository;
+    private final CodigoBarrasService codigoBarrasService;
 
     public DormenteService(
             DormenteRepository dormenteRepository,
             LoteRepository loteRepository,
             ContratoRepository contratoRepository,
-            LocalizacaoRepository localizacaoRepository) {
+            LocalizacaoRepository localizacaoRepository,
+            CodigoBarrasService codigoBarrasService) {
 
         this.dormenteRepository = dormenteRepository;
         this.loteRepository = loteRepository;
         this.contratoRepository = contratoRepository;
         this.localizacaoRepository = localizacaoRepository;
+        this.codigoBarrasService = codigoBarrasService;
     }
 
     @Transactional
@@ -51,7 +54,8 @@ public class DormenteService {
 
         String numeroSerie = dto.numeroSerie().trim();
 
-        String codigoBarras = validarCodigoBarras(dto.codigoBarras());
+        String codigoBarras = codigoBarrasService
+                .validarCodigoBarras(dto.codigoBarras());
 
         if (dormenteRepository.findByNumeroSerie(numeroSerie).isPresent()) {
             throw new DuplicateResourceException(
@@ -166,7 +170,8 @@ public class DormenteService {
     @Transactional(readOnly = true)
     public DormenteResponseDTO buscarPorCodigoBarras(String codigoBarras) {
 
-        String codigo = validarCodigoBarras(codigoBarras);
+        String codigo = codigoBarrasService
+                .validarCodigoBarras(codigoBarras);
 
         Dormente dormente = dormenteRepository.findByCodigoBarras(codigo)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -174,17 +179,6 @@ public class DormenteService {
                 ));
 
         return new DormenteResponseDTO(dormente);
-    }
-
-    private String validarCodigoBarras(String codigo) {
-
-        if (codigo == null || !codigo.matches("[0-9]{1,80}")) {
-            throw new IllegalArgumentException(
-                    "O código de barras deve conter de 1 a 80 números."
-            );
-        }
-
-        return codigo;
     }
 
     private String normalizarOpcional(String valor) {

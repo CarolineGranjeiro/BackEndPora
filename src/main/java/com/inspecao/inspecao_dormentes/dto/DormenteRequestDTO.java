@@ -1,3 +1,4 @@
+
 package com.inspecao.inspecao_dormentes.dto;
 
 import jakarta.validation.constraints.NotBlank;
@@ -7,15 +8,15 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public record DormenteRequestDTO(
+
         @NotBlank(message = "O número de série é obrigatório.")
         @Size(max = 50, message = "O número de série deve ter no máximo 50 caracteres.")
         String numeroSerie,
 
         @NotBlank(message = "O código de barras é obrigatório.")
-        @Size(max = 80, message = "O código de barras deve ter no máximo 80 caracteres.")
         @Pattern(
-                regexp = "[0-9]+",
-                message = "O código de barras deve conter apenas números."
+                regexp = "[0-9]{13}",
+                message = "O código EAN-13 deve conter exatamente 13 dígitos."
         )
         String codigoBarras,
 
