@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 public record DormenteResponseDTO(
         Integer id,
         String numeroSerie,
-        String qrCode,
+        String codigoBarras,
         String tipoCadastro,
         Integer loteId,
         Integer contratoId,
@@ -29,7 +29,7 @@ public record DormenteResponseDTO(
         this(
                 dormente.getId(),
                 dormente.getNumeroSerie(),
-                dormente.getQrCode(),
+                dormente.getCodigoBarras(),
                 dormente.getTipoCadastro(),
                 dormente.getLote().getId(),
                 dormente.getContrato().getId(),

@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.UUID;
 
 @Service
 public class DormenteService {
@@ -28,17 +27,20 @@ public class DormenteService {
     private final LoteRepository loteRepository;
     private final ContratoRepository contratoRepository;
     private final LocalizacaoRepository localizacaoRepository;
+    private final CodigoBarrasService codigoBarrasService;
 
     public DormenteService(
             DormenteRepository dormenteRepository,
             LoteRepository loteRepository,
             ContratoRepository contratoRepository,
-            LocalizacaoRepository localizacaoRepository) {
+            LocalizacaoRepository localizacaoRepository,
+            CodigoBarrasService codigoBarrasService) {
 
         this.dormenteRepository = dormenteRepository;
         this.loteRepository = loteRepository;
         this.contratoRepository = contratoRepository;
         this.localizacaoRepository = localizacaoRepository;
+        this.codigoBarrasService = codigoBarrasService;
     }
 
     @Transactional
@@ -52,13 +54,8 @@ public class DormenteService {
 
         String numeroSerie = dto.numeroSerie().trim();
 
-        String qrCode = normalizarOpcional(dto.qrCode());
-
-        if (qrCode == null) {
-            qrCode = "QR-" + numeroSerie + "-"
-                    + UUID.randomUUID().toString()
-                    .substring(0, 6).toUpperCase();
-        }
+        String codigoBarras = codigoBarrasService
+                .validarCodigoBarras(dto.codigoBarras());
 
         if (dormenteRepository.findByNumeroSerie(numeroSerie).isPresent()) {
             throw new DuplicateResourceException(
@@ -66,9 +63,9 @@ public class DormenteService {
             );
         }
 
-        if (dormenteRepository.findByQrCode(qrCode).isPresent()) {
+        if (dormenteRepository.findByCodigoBarras(codigoBarras).isPresent()) {
             throw new DuplicateResourceException(
-                    "Já existe um cadastro com esse QR Code."
+                    "Já existe um cadastro com esse código de barras."
             );
         }
 
@@ -96,11 +93,11 @@ public class DormenteService {
                                 + dto.localizacaoId()
                 ));
 
-        if (!lote.getFornecedor().getId()
-                .equals(contrato.getFornecedor().getId())) {
+        if (lote.getContrato() == null ||
+                !contrato.getId().equals(lote.getContrato().getId())) {
 
             throw new IllegalArgumentException(
-                    "O fornecedor do lote deve ser o mesmo fornecedor do contrato."
+                    "O contrato informado não corresponde ao contrato vinculado ao lote."
             );
         }
 
@@ -122,7 +119,7 @@ public class DormenteService {
 
         Dormente dormente = new Dormente(
                 numeroSerie,
-                qrCode,
+                codigoBarras,
                 dto.tipoCadastro(),
                 lote,
                 contrato,
@@ -171,19 +168,14 @@ public class DormenteService {
     }
 
     @Transactional(readOnly = true)
-    public DormenteResponseDTO buscarPorQrCode(String qrCode) {
+    public DormenteResponseDTO buscarPorCodigoBarras(String codigoBarras) {
 
-        String codigo = normalizarOpcional(qrCode);
+        String codigo = codigoBarrasService
+                .validarCodigoBarras(codigoBarras);
 
-        if (codigo == null) {
-            throw new IllegalArgumentException(
-                    "Informe um QR Code."
-            );
-        }
-
-        Dormente dormente = dormenteRepository.findByQrCode(codigo)
+        Dormente dormente = dormenteRepository.findByCodigoBarras(codigo)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Dormente não encontrado para o QR Code informado."
+                        "Dormente não encontrado para o código de barras informado."
                 ));
 
         return new DormenteResponseDTO(dormente);

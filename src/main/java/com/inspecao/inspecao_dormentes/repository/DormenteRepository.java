@@ -9,5 +9,5 @@ import java.util.Optional;
 @Repository
 public interface DormenteRepository extends JpaRepository<Dormente, Integer> {
     Optional<Dormente> findByNumeroSerie(String numeroSerie);
-    Optional<Dormente> findByQrCode(String qrCode);
+    Optional<Dormente> findByCodigoBarras(String codigoBarras);
 }

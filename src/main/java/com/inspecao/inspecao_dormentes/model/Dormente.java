@@ -2,7 +2,6 @@ package com.inspecao.inspecao_dormentes.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Entity
 @Table(name = "dormentes")
@@ -15,8 +14,8 @@ public class Dormente {
     @Column(name = "numero_serie", nullable = false, unique = true, length = 50)
     private String numeroSerie;
 
-    @Column(name = "qr_code", unique = true, length = 100)
-    private String qrCode;
+    @Column(name = "codigo_barras", nullable = false, unique = true, length = 13)
+    private String codigoBarras;
 
     @Column(name = "tipo_cadastro", nullable = false, length = 20)
     private String tipoCadastro;
@@ -66,13 +65,12 @@ public class Dormente {
     @Column(name = "atualizado_em", nullable = false)
     private LocalDateTime atualizadoEm;
 
-
     public Dormente() {
     }
 
     public Dormente(
             String numeroSerie,
-            String qrCode,
+            String codigoBarras,
             String tipoCadastro,
             Lote lote,
             Contrato contrato,
@@ -88,7 +86,7 @@ public class Dormente {
             String status) {
 
         this.numeroSerie = numeroSerie;
-        this.qrCode = qrCode;
+        this.codigoBarras = codigoBarras;
         this.tipoCadastro = tipoCadastro;
         this.lote = lote;
         this.contrato = contrato;
@@ -104,19 +102,13 @@ public class Dormente {
         this.status = status;
     }
 
-
     @PrePersist
     public void prePersist() {
         LocalDateTime agora = LocalDateTime.now();
 
         this.criadoEm = agora;
         this.atualizadoEm = agora;
-
-        if (this.qrCode == null || this.qrCode.isBlank()) {
-            this.qrCode = UUID.randomUUID().toString();
-        }
     }
-
 
     @PreUpdate
     public void preUpdate() {
@@ -139,12 +131,12 @@ public class Dormente {
         this.numeroSerie = numeroSerie;
     }
 
-    public String getQrCode() {
-        return qrCode;
+    public String getCodigoBarras() {
+        return codigoBarras;
     }
 
-    public void setQrCode(String qrCode) {
-        this.qrCode = qrCode;
+    public void setCodigoBarras(String codigoBarras) {
+        this.codigoBarras = codigoBarras;
     }
 
     public String getTipoCadastro() {
