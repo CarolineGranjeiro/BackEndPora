@@ -35,12 +35,11 @@ public class UsuarioService {
 
         String senhaCriptografada = passwordEncoder.encode(dto.senha());
 
-        // Cadastro público sempre cria como COMUM (impede auto-cadastro como ADMIN)
         Usuario novoUsuario = new Usuario(
                 dto.nome(),
                 dto.email(),
                 senhaCriptografada,
-                PerfilUsuario.COMUM
+                dto.perfil() != null ? dto.perfil() : PerfilUsuario.COMUM
         );
 
         Usuario usuarioSalvo = usuarioRepository.save(novoUsuario);
